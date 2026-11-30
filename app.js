@@ -1,8 +1,8 @@
 // ==========================================
 // KONFIGURASI SUPABASE
 // ==========================================
-const SUPABASE_URL = 'https://GANTI_DENGAN_PROJECT_URL_ANDA.supabase.co';
-const SUPABASE_ANON_KEY = 'GANTI_DENGAN_ANON_KEY_ANDA';
+const SUPABASE_URL = 'https://ksaylcqmxwkunxcutpoh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_thrB0pJ647XiEJjhajIzQw_NYe1rOVa';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // State Global
