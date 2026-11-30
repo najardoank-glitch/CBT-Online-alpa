@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT TKA - Sistem Ujian Berbasis Komputer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+    <!-- HALAMAN LOGIN -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 to-slate-900">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-8">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-700 mb-3">
+                    <i class="fas fa-laptop-code text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800" id="login-school-name">PORTAL UJIAN TKA</h1>
+                <p class="text-sm text-slate-500">Silakan masuk menggunakan akun Anda</p>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username / NISN</label>
+                    <input type="text" id="login-username" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="Masukkan username">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-none" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-lg transition duration-200">
+                    Masuk Aplikasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANEL ADMIN & GURU -->
+    <div id="admin-panel" class="hidden min-h-screen flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col justify-between">
+            <div>
+                <div class="p-5 bg-slate-950 text-white font-bold text-lg flex items-center gap-3 border-b border-slate-800">
+                    <i class="fas fa-graduation-cap text-blue-500"></i>
+                    <span>CBT TKA SYSTEM</span>
+                </div>
+                <div class="p-4 border-b border-slate-800 text-xs">
+                    <p class="text-slate-400">Login sebagai:</p>
+                    <p id="sidebar-user-name" class="font-semibold text-white text-sm truncate">User</p>
+                    <span id="sidebar-user-role" class="inline-block mt-1 px-2 py-0.5 bg-blue-600 text-white rounded text-[10px] uppercase">ROLE</span>
+                </div>
+
+                <nav class="p-3 space-y-1 text-sm" id="sidebar-menu">
+                    <!-- 1. MENU UTAMA -->
+                    <p class="px-3 pt-2 pb-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">1. Menu Utama</p>
+                    <button onclick="navigate('dashboard')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-home w-4"></i> Dashboard Utama</button>
+                    <button onclick="navigate('identitas')" class="nav-btn admin-only w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-school w-4"></i> Identitas Sekolah</button>
+
+                    <!-- 2. DATA MASTER -->
+                    <p class="px-3 pt-3 pb-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider admin-only">2. Data Master</p>
+                    <button onclick="navigate('data-admin')" class="nav-btn admin-only w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-user-shield w-4"></i> Data Admin</button>
+                    <button onclick="navigate('data-guru')" class="nav-btn admin-only w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-chalkboard-teacher w-4"></i> Data Guru</button>
+                    <button onclick="navigate('data-kelas')" class="nav-btn admin-only w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-door-open w-4"></i> Data Kelas</button>
+                    <button onclick="navigate('data-siswa')" class="nav-btn admin-only w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-user-graduate w-4"></i> Data Siswa</button>
+
+                    <!-- 3. MANAJEMEN SOAL -->
+                    <p class="px-3 pt-3 pb-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">3. Manajemen Soal</p>
+                    <button onclick="navigate('bank-soal')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-database w-4"></i> Bank Soal</button>
+                    <button onclick="navigate('editor-soal')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-edit w-4"></i> Editor & Daftar Soal</button>
+                    <button onclick="navigate('impor-soal')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-file-import w-4"></i> Impor Word & Excel</button>
+
+                    <!-- 4. PELAKSANAAN UJIAN -->
+                    <p class="px-3 pt-3 pb-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">4. Pelaksanaan Ujian</p>
+                    <button onclick="navigate('manajemen-ujian')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-clock w-4"></i> Manajemen Ujian</button>
+                    <button onclick="navigate('laporan-hasil')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-chart-bar w-4"></i> Laporan Hasil Ujian</button>
+                    <button onclick="navigate('monitoring')" class="nav-btn w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-desktop w-4"></i> Monitoring & Reset Login</button>
+                    <button onclick="navigate('cetak-dokumen')" class="nav-btn admin-only w-full text-left px-3 py-2 rounded hover:bg-slate-800 flex items-center gap-2.5"><i class="fas fa-print w-4"></i> Cetak Kartu & Daftar Hadir</button>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="logout()" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded text-sm font-medium flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <main class="flex-1 p-6 overflow-y-auto" id="main-content">
+            <!-- Konten dirender dinamis oleh app.js -->
+        </main>
+    </div>
+
+    <!-- PANEL UJIAN SISWA -->
+    <div id="student-panel" class="hidden min-h-screen flex flex-col bg-slate-50">
+        <!-- Header Ujian -->
+        <header class="bg-blue-900 text-white px-6 py-4 flex flex-wrap justify-between items-center shadow-md">
+            <div>
+                <h2 class="font-bold text-lg" id="student-exam-title">UJIAN TKA</h2>
+                <p class="text-xs text-blue-200" id="student-info-bar">Nama Siswa | Kelas</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="violation-badge" class="bg-amber-500 text-slate-900 px-3 py-1 rounded-full text-xs font-bold">
+                    Pelanggaran: <span id="violation-count">0</span> / 5
+                </div>
+                <div id="exam-timer" class="bg-slate-900 px-4 py-1.5 rounded font-mono text-lg font-bold text-emerald-400">
+                    00:00:00
+                </div>
+                <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded text-xs font-semibold">Keluar</button>
+            </div>
+        </header>
+
+        <!-- Area Daftar Ujian Aktif (Sebelum Masuk Lembar Soal) -->
+        <div id="student-lobby" class="max-w-4xl mx-auto w-full p-6">
+            <div class="bg-white rounded-xl shadow p-6">
+                <h3 class="text-xl font-bold mb-2">Daftar Ujian Tersedia</h3>
+                <p class="text-sm text-slate-500 mb-6">Perhatian: Setelah masuk ke lembar soal, Anda dilarang berpindah tab, membuka aplikasi lain, atau keluar dari layar penuh. Melebihi 5 kali pelanggaran akan otomatis menghentikan ujian Anda.</p>
+                <div id="available-exams-list" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Area Lembar Soal (Mode Pengawasan Aktif) -->
+        <div id="student-exam-room" class="hidden flex-1 max-w-6xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-4 gap-6 select-none">
+            <!-- Kolom Soal -->
+            <div class="lg:col-span-3 bg-white rounded-xl shadow p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center border-b pb-3 mb-4">
+                        <span class="font-bold text-blue-800 text-lg">Soal No. <span id="q-number">1</span></span>
+                        <span class="text-xs bg-slate-100 px-2.5 py-1 rounded text-slate-600">Pilihan Ganda</span>
+                    </div>
+                    <div id="q-text" class="text-base text-slate-800 leading-relaxed mb-6"></div>
+                    <div id="q-options" class="space-y-3"></div>
+                </div>
+                <div class="flex justify-between items-center border-t pt-4 mt-8">
+                    <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded font-medium text-sm">Sebelumnya</button>
+                    <button id="btn-next-q" onclick="nextQuestion()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded font-medium text-sm">Selanjutnya</button>
+                    <button id="btn-finish-exam" onclick="confirmFinishExam()" class="hidden px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold text-sm">Selesai Ujian</button>
+                </div>
+            </div>
+
+            <!-- Navigasi Nomor Soal -->
+            <div class="bg-white rounded-xl shadow p-5 h-fit">
+                <h4 class="font-bold text-sm text-slate-700 mb-3 border-b pb-2">Navigasi Soal</h4>
+                <div id="q-nav-grid" class="grid grid-cols-5 gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
